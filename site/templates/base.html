@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Авиакомпания «Волга-Авиа»{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="container header-inner">
+            <div class="header-left">
+                <a class="logo" href="{{ url_for('index') }}">✈ Волга-Авиа</a>
+                <nav>
+                    <a href="{{ url_for('index') }}">Главная</a>
+                    <a href="{{ url_for('schedule') }}">Расписание</a>
+                    <a href="{{ url_for('fleet') }}">Наш флот</a>
+                    {% if current_user %}
+                    <a href="{{ url_for('my_tickets') }}">Мои билеты</a>
+                    {% endif %}
+                    {% if is_admin %}
+                    <a href="{{ url_for('stats') }}">Статистика</a>
+                    <a href="{{ url_for('admin_users') }}">Пользователи</a>
+                    {% endif %}
+                </nav>
+            </div>
+            <div class="user-menu">
+                {% if current_user %}
+                <a href="{{ url_for('profile') }}">{{ current_user.login }} ({{ current_user.role }})</a> |
+                <a href="{{ url_for('logout') }}">Выход</a>
+                {% else %}
+                <a href="{{ url_for('login') }}">Вход</a> |
+                <a href="{{ url_for('register') }}">Регистрация</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="container">
+        © 2026 Авиакомпания «Волга-Авиа». Учебный проект.
+    </footer>
+</body>
+</html>

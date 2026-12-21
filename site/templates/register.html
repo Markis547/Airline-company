@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — Волга-Авиа{% endblock %}
+
+{% block content %}
+<h1>Регистрация</h1>
+
+{% if '/buy/' in next_url %}
+<div class="note-box">
+    Чтобы купить билет, зарегистрируйтесь по номеру телефона.
+    Уже есть аккаунт? <a href="{{ url_for('login', next=next_url) }}">Войдите</a>.
+</div>
+{% endif %}
+
+<div class="form-box">
+    <form method="post" action="{{ url_for('register', next=next_url) if next_url else url_for('register') }}" novalidate>
+        {% if next_url %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+        {% endif %}
+
+        <div class="form-row">
+            <label for="last_name">Фамилия *</label>
+            <input
+                type="text"
+                id="last_name"
+                name="last_name"
+                value="{{ form_data.last_name }}"
+                required
+                minlength="2"
+                maxlength="50"
+                class="{% if errors.get('last_name') %}input-error{% endif %}"
+            >
+            {% if errors.get('last_name') %}
+            <div class="field-error">{{ errors.get('last_name') }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-row">
+            <label for="first_name">Имя *</label>
+            <input
+                type="text"
+                id="first_name"
+                name="first_name"
+                value="{{ form_data.first_name }}"
+                required
+                minlength="2"
+                maxlength="50"
+                class="{% if errors.get('first_name') %}input-error{% endif %}"
+            >
+            {% if errors.get('first_name') %}
+            <div class="field-error">{{ errors.get('first_name') }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-row">
+            <label for="middle_name">Отчество</label>
+            <input
+                type="text"
+                id="middle_name"
+                name="middle_name"
+                value="{{ form_data.middle_name }}"
+                maxlength="50"
+                class="{% if errors.get('middle_name') %}input-error{% endif %}"
+            >
+            {% if errors.get('middle_name') %}
+            <div class="field-error">{{ errors.get('middle_name') }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-row">
+            <label for="phone">Номер телефона *</label>
+            <input
+                type="tel"
+                id="phone"
+                name="phone"
+                value="{{ form_data.phone }}"
+                placeholder="+7 (927) 123-45-67"
+                required
+                maxlength="20"
+                class="{% if errors.get('phone') %}input-error{% endif %}"
+            >
+            <p class="form-hint">Формат: +7 (9XX) XXX-XX-XX (можно ввести 89... или +79...)</p>
+            {% if errors.get('phone') %}
+            <div class="field-error">{{ errors.get('phone') }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-row">
+            <label for="email">Email *</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                value="{{ form_data.email }}"
+                required
+                maxlength="100"
+                class="{% if errors.get('email') %}input-error{% endif %}"
+            >
+            {% if errors.get('email') %}
+            <div class="field-error">{{ errors.get('email') }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-row">
+            <label for="login">Логин *</label>
+            <input
+                type="text"
+                id="login"
+                name="login"
+                value="{{ form_data.login }}"
+                required
+                minlength="3"
+                maxlength="20"
+                pattern="[A-Za-z0-9_]+"
+                class="{% if errors.get('login') %}input-error{% endif %}"
+            >
+            <p class="form-hint">От 3 до 20 символов: латинские буквы, цифры и _</p>
+            {% if errors.get('login') %}
+            <div class="field-error">{{ errors.get('login') }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-row">
+            <label for="password">Пароль *</label>
+            <input
+                type="password"
+                id="password"
+                name="password"
+                required
+                minlength="8"
+                maxlength="64"
+                class="{% if errors.get('password') %}input-error{% endif %}"
+            >
+            <p class="form-hint">От 8 до 64 символов, хотя бы одна буква и одна цифра.</p>
+            {% if errors.get('password') %}
+            <div class="field-error">{{ errors.get('password') }}</div>
+            {% endif %}
+        </div>
+
+        <div class="form-row">
+            <label for="password2">Повторите пароль *</label>
+            <input
+                type="password"
+                id="password2"
+                name="password2"
+                required
+                minlength="8"
+                maxlength="64"
+                class="{% if errors.get('password2') %}input-error{% endif %}"
+            >
+            {% if errors.get('password2') %}
+            <div class="field-error">{{ errors.get('password2') }}</div>
+            {% endif %}
+        </div>
+
+        <button type="submit" class="btn">Зарегистрироваться</button>
+    </form>
+
+    <p class="form-footer">
+        Уже есть аккаунт?
+        <a href="{{ url_for('login', next=next_url) if next_url else url_for('login') }}">Войти</a>
+    </p>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Статистика выручки — Волга-Авиа{% endblock %}
+
+{% block content %}
+<h1>Статистика выручки по маршрутам</h1>
+<p>В отчёт включены только оплаченные билеты (возвраты не учитываются).</p>
+
+{% if rows %}
+<table>
+    <thead>
+        <tr>
+            <th>Номер рейса</th>
+            <th>Направление</th>
+            <th>Продано билетов</th>
+            <th>Выручка</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in rows %}
+        <tr>
+            <td>{{ r.НомерРейса }}</td>
+            <td>{{ r.Направление }}</td>
+            <td class="num">{{ r.ПроданоБилетов }}</td>
+            <td class="num">{{ r.Выручка | money }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="2">Итого</td>
+            <td class="num">{{ total_tickets }}</td>
+            <td class="num">{{ total_revenue | money }}</td>
+        </tr>
+    </tfoot>
+</table>
+{% else %}
+<p>Данных для отчёта пока нет.</p>
+{% endif %}
+{% endblock %}

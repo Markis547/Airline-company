@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Расписание рейсов — Волга-Авиа{% endblock %}
+
+{% block content %}
+<h1>Расписание рейсов</h1>
+
+<div class="search-box">
+    <form class="search-form" method="get" action="{{ url_for('schedule') }}">
+        <div class="form-field">
+            <label for="from">Город вылета</label>
+            <select id="from" name="from">
+                <option value="">Любой</option>
+                {% for city in from_cities %}
+                <option value="{{ city }}" {% if city == selected_from %}selected{% endif %}>{{ city }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="to">Город прилёта</label>
+            <select id="to" name="to">
+                <option value="">Любой</option>
+                {% for city in to_cities %}
+                <option value="{{ city }}" {% if city == selected_to %}selected{% endif %}>{{ city }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn">Показать</button>
+        <a href="{{ url_for('schedule') }}" class="btn btn-secondary">Сбросить</a>
+    </form>
+</div>
+
+{% if flights %}
+<table>
+    <thead>
+        <tr>
+            <th>Рейс</th>
+            <th>Откуда</th>
+            <th>Куда</th>
+            <th>Дата и время</th>
+            <th>В пути</th>
+            <th>Самолёт</th>
+            <th>Цена от</th>
+            <th>Статус</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for f in flights %}
+        <tr>
+            <td>{{ f.НомерРейса }}</td>
+            <td>{{ f.ГородВылета }}</td>
+            <td>{{ f.ГородПрилета }}</td>
+            <td>{{ f.ДатаВылета | date }}</td>
+            <td>{{ f.ВремяВПутиМин | minutes }}</td>
+            <td>{{ f.Модель }} ({{ f.БортовойНомер }})</td>
+            <td class="num">{{ f.БазоваяЦена | money }}</td>
+            <td class="{{ status_class(f.Статус) }}">
+                {{ f.Статус }}{% if f.ЗадержкаМин and f.ЗадержкаМин > 0 %} (+{{ f.ЗадержкаМин }} мин){% endif %}
+            </td>
+            <td class="actions-cell">
+                <a href="{{ url_for('flight_detail', flight_id=f.КодРейса) }}">Подробнее</a>
+                {% if is_purchasable(f) %}
+                <a class="btn btn-small" href="{{ url_for('buy_ticket', flight_id=f.КодРейса) }}">Купить билет</a>
+                {% else %}
+                <span class="muted">Продажа закрыта</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>По выбранным условиям рейсов не найдено.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Вход — Волга-Авиа{% endblock %}
+
+{% block content %}
+<h1>Вход в систему</h1>
+
+<div class="form-box">
+    {% if error %}
+    <div class="flash flash-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('login', next=next_url) if next_url else url_for('login') }}">
+        {% if next_url %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+        {% endif %}
+
+        <div class="form-row">
+            <label for="login">Логин или номер телефона</label>
+            <input type="text" id="login" name="login" value="{{ login_val }}" required maxlength="30">
+        </div>
+
+        <div class="form-row">
+            <label for="password">Пароль</label>
+            <input type="password" id="password" name="password" required maxlength="64">
+        </div>
+
+        <button type="submit" class="btn">Войти</button>
+    </form>
+
+    <p class="form-footer">
+        Нет аккаунта?
+        <a href="{{ url_for('register', next=next_url) if next_url else url_for('register') }}">Зарегистрироваться</a>
+    </p>
+</div>
+{% endblock %}

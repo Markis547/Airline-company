@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Главная — Авиакомпания «Волга-Авиа»{% endblock %}
+
+{% block content %}
+<h1>Авиакомпания «Волга-Авиа»</h1>
+<p>Добро пожаловать на информационный портал авиакомпании «Волга-Авиа». Здесь можно посмотреть расписание рейсов, выбрать и оплатить билет, а также узнать состав воздушного флота.</p>
+
+<div class="search-box">
+    <form class="search-form" method="get" action="{{ url_for('schedule') }}">
+        <div class="form-field">
+            <label for="from">Город вылета</label>
+            <select id="from" name="from">
+                <option value="">Любой</option>
+                {% for city in from_cities %}
+                <option value="{{ city }}">{{ city }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="to">Город прилёта</label>
+            <select id="to" name="to">
+                <option value="">Любой</option>
+                {% for city in to_cities %}
+                <option value="{{ city }}">{{ city }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn">Найти рейсы</button>
+    </form>
+</div>
+
+<h2>Ближайшие рейсы</h2>
+{% if upcoming %}
+<table>
+    <thead>
+        <tr>
+            <th>Рейс</th>
+            <th>Откуда</th>
+            <th>Куда</th>
+            <th>Дата и время</th>
+            <th>В пути</th>
+            <th>Цена от</th>
+            <th>Статус</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for f in upcoming %}
+        <tr>
+            <td>{{ f.НомерРейса }}</td>
+            <td>{{ f.ГородВылета }}</td>
+            <td>{{ f.ГородПрилета }}</td>
+            <td>{{ f.ДатаВылета | date }}</td>
+            <td>{{ f.ВремяВПутиМин | minutes }}</td>
+            <td class="num">{{ f.БазоваяЦена | money }}</td>
+            <td class="{{ status_class(f.Статус) }}">{{ f.Статус }}</td>
+            <td class="actions-cell">
+                <a href="{{ url_for('flight_detail', flight_id=f.КодРейса) }}">Подробнее</a>
+                {% if is_purchasable(f) %}
+                <a class="btn btn-small" href="{{ url_for('buy_ticket', flight_id=f.КодРейса) }}">Купить билет</a>
+                {% else %}
+                <span class="muted">Продажа закрыта</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Ближайших рейсов нет.</p>
+{% endif %}
+
+<div class="note-box">
+    <h2 style="margin-top: 0;">О компании</h2>
+    <p style="margin-bottom: 0;">«Волга-Авиа» — региональная авиакомпания с базовым аэропортом Курумоч (Самара). В парке компании 10 воздушных судов (Sukhoi Superjet 100, Airbus A320 и Boeing 737-800), выполняющих внутренние и международные рейсы.</p>
+</div>
+{% endblock %}

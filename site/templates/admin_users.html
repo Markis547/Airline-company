@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Пользователи — Волга-Авиа{% endblock %}
+
+{% block content %}
+<h1>Зарегистрированные пользователи</h1>
+<p>Список всех учётных записей из таблицы <code>Пользователи</code>.</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Логин</th>
+            <th>ФИО</th>
+            <th>Телефон</th>
+            <th>Email</th>
+            <th>Роль</th>
+            <th>Дата регистрации</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in users %}
+        <tr>
+            <td class="num">{{ u.КодПользователя }}</td>
+            <td>{{ u.Логин }}</td>
+            <td>{{ u.Фамилия or '' }} {{ u.Имя or '' }}{% if u.Отчество %} {{ u.Отчество }}{% endif %}</td>
+            <td>{{ u.Телефон or '—' }}</td>
+            <td>{{ u.Email }}</td>
+            <td>{{ u.Роль }}</td>
+            <td>{{ u.ДатаРегистрации | date }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

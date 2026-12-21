@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Рейс {{ flight.НомерРейса }} — Волга-Авиа{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('schedule') }}">← Вернуться к расписанию</a>
+<h1>Рейс {{ flight.НомерРейса }}: {{ flight.ГородВылета }} — {{ flight.ГородПрилета }}</h1>
+
+<table class="info-table">
+    <tbody>
+        <tr>
+            <th>Номер рейса</th>
+            <td>{{ flight.НомерРейса }}</td>
+        </tr>
+        <tr>
+            <th>Направление</th>
+            <td>{{ flight.ГородВылета }} — {{ flight.ГородПрилета }}</td>
+        </tr>
+        <tr>
+            <th>Дата и время вылета</th>
+            <td>{{ flight.ДатаВылета | date }}</td>
+        </tr>
+        <tr>
+            <th>Время в пути</th>
+            <td>{{ flight.ВремяВПутиМин | minutes }}</td>
+        </tr>
+        <tr>
+            <th>Воздушное судно</th>
+            <td>{{ flight.Модель }} (борт {{ flight.БортовойНомер }})</td>
+        </tr>
+        <tr>
+            <th>Базовая цена билета</th>
+            <td>{{ flight.БазоваяЦена | money }}</td>
+        </tr>
+        <tr>
+            <th>Статус</th>
+            <td class="{{ status_class(flight.Статус) }}">
+                {{ flight.Статус }}{% if flight.ЗадержкаМин and flight.ЗадержкаМин > 0 %} (задержка {{ flight.ЗадержкаМин }} мин){% endif %}
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    {% if is_purchasable(flight) %}
+    <a class="btn" href="{{ url_for('buy_ticket', flight_id=flight.КодРейса) }}">Купить билет</a>
+    {% else %}
+    <span class="muted">Продажа билетов закрыта</span>
+    {% endif %}
+</p>
+
+{% if is_admin %}
+<h2>Пассажиры и билеты</h2>
+{% if passengers %}
+<table>
+    <thead>
+        <tr>
+            <th>Место</th>
+            <th>ФИО пассажира</th>
+            <th>Класс</th>
+            <th>Цена</th>
+            <th>Дата покупки</th>
+            <th>Статус билета</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for p in passengers %}
+        <tr>
+            <td>{{ p.НомерМеста }}</td>
+            <td>{{ p.ФИО }}</td>
+            <td>{{ p.Класс }}</td>
+            <td class="num">{{ p.Цена | money }}</td>
+            <td>{{ p.ДатаПокупки | date }}</td>
+            <td>{{ p.Статус }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Билетов на этот рейс пока нет.</p>
+{% endif %}
+
+<h2>Состав экипажа</h2>
+{% if crew %}
+<table>
+    <thead>
+        <tr>
+            <th>Роль на рейсе</th>
+            <th>ФИО сотрудника</th>
+            <th>Налёт часов</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for c in crew %}
+        <tr>
+            <td>{{ c.Роль }}</td>
+            <td>{{ c.ФИО }}</td>
+            <td class="num">{{ c.НалетЧасов }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Экипаж ещё не назначен.</p>
+{% endif %}
+{% else %}
+<div class="note-box">
+    Список пассажиров и экипаж доступны только администратору.
+</div>
+{% endif %}
+{% endblock %}

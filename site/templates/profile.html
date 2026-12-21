@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Личный кабинет — Волга-Авиа{% endblock %}
+
+{% block content %}
+<h1>Личный кабинет</h1>
+
+<table class="info-table">
+    <tbody>
+        <tr>
+            <th>Логин</th>
+            <td>{{ user.Логин }}</td>
+        </tr>
+        <tr>
+            <th>ФИО</th>
+            <td>{{ user.Фамилия or '' }} {{ user.Имя or '' }}{% if user.Отчество %} {{ user.Отчество }}{% endif %}</td>
+        </tr>
+        <tr>
+            <th>Телефон</th>
+            <td>{{ user.Телефон or '—' }}</td>
+        </tr>
+        <tr>
+            <th>Email</th>
+            <td>{{ user.Email }}</td>
+        </tr>
+        <tr>
+            <th>Роль</th>
+            <td>{{ user.Роль }}</td>
+        </tr>
+        <tr>
+            <th>Паспортные данные</th>
+            <td>{% if user.КодПассажира %}указаны{% else %}не указаны (заполняются при первой покупке билета){% endif %}</td>
+        </tr>
+        <tr>
+            <th>Дата регистрации</th>
+            <td>{{ user.ДатаРегистрации | date }}</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>
+    <a class="btn" href="{{ url_for('my_tickets') }}">Мои билеты</a>
+    <a class="btn btn-secondary" href="{{ url_for('logout') }}">Выйти из аккаунта</a>
+</p>
+{% endblock %}

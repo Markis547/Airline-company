@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Доступ запрещён — Волга-Авиа{% endblock %}
+
+{% block content %}
+<h1>403 — Доступ запрещён</h1>
+<p>Эта страница доступна только администратору.</p>
+<p><a class="btn" href="{{ url_for('index') }}">На главную</a></p>
+{% endblock %}

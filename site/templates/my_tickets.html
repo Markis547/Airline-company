@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Мои билеты — Волга-Авиа{% endblock %}
+
+{% block content %}
+<h1>Мои билеты</h1>
+<p class="form-hint" style="margin-bottom: 12px;">Отменить оплаченный билет можно не позднее чем за 48 часов до вылета.</p>
+
+{% if tickets %}
+<table>
+    <thead>
+        <tr>
+            <th>Рейс</th>
+            <th>Дата вылета</th>
+            <th>Место</th>
+            <th>Класс</th>
+            <th>Цена</th>
+            <th>Дата покупки</th>
+            <th>Статус</th>
+            <th>Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for t in tickets %}
+        <tr>
+            <td><a href="{{ url_for('flight_detail', flight_id=t.КодРейса) }}">{{ t.НомерРейса }}</a></td>
+            <td>{{ t.ДатаВылета | date }}</td>
+            <td>{{ t.НомерМеста }}</td>
+            <td>{{ t.Класс }}</td>
+            <td class="num">{{ t.Цена | money }}</td>
+            <td>{{ t.ДатаПокупки | date }}</td>
+            <td class="{{ 'status-done' if t.Статус == 'Оплачен' else 'status-cancelled' }}">{{ t.Статус }}</td>
+            <td class="actions-cell">
+                {% if t.Статус == 'Возврат' %}
+                <span class="muted">Возврат оформлен</span>
+                {% elif can_cancel_ticket(t) %}
+                <form
+                    method="post"
+                    action="{{ url_for('cancel_ticket', ticket_id=t.КодБилета) }}"
+                    style="display: inline;"
+                    onsubmit="return confirm('Отменить билет на рейс {{ t.НомерРейса }} (место {{ t.НомерМеста }})?');"
+                >
+                    <button type="submit" class="btn btn-small btn-danger">Отменить</button>
+                </form>
+                {% elif is_past_flight(t) %}
+                <span class="muted">Рейс состоялся</span>
+                {% else %}
+                <span class="muted">Менее 48 ч до вылета</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>У вас пока нет билетов.</p>
+<p><a class="btn" href="{{ url_for('schedule') }}">Перейти к расписанию</a></p>
+{% endif %}
+{% endblock %}

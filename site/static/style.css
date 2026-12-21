@@ -1,0 +1,423 @@
+/* Общие стили сайта авиакомпании «Волга-Авиа» */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: Arial, Verdana, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #222;
+    background-color: #f2f2f2;
+}
+
+.container {
+    width: 1000px;
+    max-width: 96%;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* Шапка */
+header {
+    background-color: #1f3c88;
+    color: #ffffff;
+    border-bottom: 3px solid #14285c;
+}
+
+.header-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    gap: 16px;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.logo {
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 20px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+nav a {
+    color: #ffffff;
+    text-decoration: none;
+    margin-right: 16px;
+    padding: 4px 2px;
+    font-size: 14px;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+.user-menu {
+    font-size: 13px;
+    color: #e4ebf9;
+    white-space: nowrap;
+}
+
+.user-menu a {
+    color: #ffffff;
+    text-decoration: none;
+    margin: 0 4px;
+}
+
+.user-menu a:hover {
+    text-decoration: underline;
+}
+
+/* Основная область */
+main {
+    background-color: #ffffff;
+    margin: 20px auto;
+    padding: 20px 24px 28px;
+    border: 1px solid #d4d4d4;
+}
+
+h1 {
+    margin-top: 0;
+    margin-bottom: 14px;
+    font-size: 22px;
+    color: #1f3c88;
+    border-bottom: 1px solid #dbe4f5;
+    padding-bottom: 6px;
+}
+
+h2 {
+    margin-top: 24px;
+    margin-bottom: 10px;
+    font-size: 17px;
+    color: #1f3c88;
+}
+
+p {
+    margin-top: 0;
+    margin-bottom: 12px;
+}
+
+a {
+    color: #1f3c88;
+}
+
+/* Уведомления (flash) */
+.flash {
+    padding: 9px 14px;
+    margin-bottom: 16px;
+    border: 1px solid transparent;
+    font-size: 13px;
+}
+
+.flash-success {
+    background-color: #e3f4e6;
+    border-color: #9fd3a9;
+    color: #1d5e2b;
+}
+
+.flash-error {
+    background-color: #fbe4e4;
+    border-color: #e3a1a1;
+    color: #8a1f1f;
+}
+
+/* Форма поиска и фильтра */
+.search-box {
+    background-color: #f7f9fd;
+    border: 1px solid #c9d6ee;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+}
+
+.search-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-field label {
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 4px;
+    color: #333;
+}
+
+.form-field select {
+    padding: 6px 8px;
+    font-size: 14px;
+    border: 1px solid #aaa;
+    background-color: #fff;
+    min-width: 190px;
+}
+
+/* Формы входа, регистрации и покупки */
+.form-box {
+    max-width: 460px;
+    background-color: #f7f9fd;
+    border: 1px solid #c9d6ee;
+    padding: 18px 20px;
+    margin-top: 10px;
+}
+
+.form-box-wide {
+    max-width: 580px;
+}
+
+.form-row {
+    margin-bottom: 14px;
+}
+
+.form-row label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 4px;
+    color: #333;
+}
+
+.form-row-inline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.form-row-inline label {
+    display: inline;
+    font-weight: normal;
+    margin-bottom: 0;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="tel"],
+input[type="date"],
+.form-row select {
+    width: 100%;
+    padding: 7px 9px;
+    font-size: 14px;
+    border: 1px solid #aaa;
+    background-color: #fff;
+}
+
+input.input-error,
+select.input-error {
+    border-color: #b82222;
+}
+
+.field-error {
+    color: #b82222;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.form-hint {
+    color: #555;
+    font-size: 12px;
+    margin-top: 4px;
+    margin-bottom: 0;
+}
+
+.form-footer {
+    margin-top: 14px;
+    margin-bottom: 0;
+    font-size: 13px;
+}
+
+fieldset {
+    border: 1px solid #c9d6ee;
+    background-color: #ffffff;
+    padding: 12px 14px 4px;
+    margin: 14px 0;
+}
+
+legend {
+    font-size: 13px;
+    font-weight: bold;
+    color: #1f3c88;
+    padding: 0 6px;
+}
+
+.price-box {
+    display: flex;
+    gap: 16px;
+    margin: 12px 0 16px;
+    flex-wrap: wrap;
+}
+
+.price-item {
+    background-color: #f7f9fd;
+    border: 1px solid #c9d6ee;
+    padding: 8px 14px;
+    font-size: 13px;
+}
+
+.price-item strong {
+    color: #1f3c88;
+    font-size: 15px;
+    margin-left: 6px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 7px 14px;
+    font-size: 14px;
+    color: #ffffff;
+    background-color: #1f3c88;
+    border: 1px solid #14285c;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn:hover {
+    background-color: #2c52b5;
+}
+
+.btn-small {
+    padding: 4px 10px;
+    font-size: 12px;
+}
+
+.btn-secondary {
+    background-color: #e6e6e6;
+    color: #222222;
+    border: 1px solid #b5b5b5;
+}
+
+.btn-secondary:hover {
+    background-color: #d9d9d9;
+}
+
+.btn-danger {
+    background-color: #b82222;
+    border-color: #8a1919;
+    color: #ffffff;
+}
+
+.btn-danger:hover {
+    background-color: #961a1a;
+}
+
+.muted {
+    color: #888888;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.actions-cell {
+    white-space: nowrap;
+}
+
+.actions-cell a + a,
+.actions-cell a + span {
+    margin-left: 8px;
+}
+
+/* Таблицы */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    margin-bottom: 14px;
+    font-size: 13px;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 7px 9px;
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    background-color: #dbe4f5;
+    color: #1a2d5a;
+    font-weight: bold;
+}
+
+tbody tr:nth-child(even) {
+    background-color: #f8f9fb;
+}
+
+tbody tr.row-maintenance {
+    background-color: #fff3d6;
+}
+
+tfoot td {
+    background-color: #eef3fc;
+    font-weight: bold;
+}
+
+.num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* Статусы рейсов */
+.status-done {
+    color: #1d7a36;
+    font-weight: bold;
+}
+
+.status-delayed {
+    color: #c26a00;
+    font-weight: bold;
+}
+
+.status-cancelled {
+    color: #b82222;
+    font-weight: bold;
+}
+
+.status-scheduled {
+    color: #1f3c88;
+    font-weight: bold;
+}
+
+/* Карточка с общей информацией */
+.info-table th {
+    width: 220px;
+}
+
+.note-box {
+    background-color: #f7f9fd;
+    border-left: 3px solid #1f3c88;
+    padding: 10px 14px;
+    margin-top: 12px;
+    margin-bottom: 14px;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 12px;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+/* Подвал */
+footer {
+    text-align: center;
+    padding: 14px 10px 24px;
+    font-size: 13px;
+    color: #555;
+}
