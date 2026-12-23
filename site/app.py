@@ -11,7 +11,7 @@ from flask import Flask, render_template, request, abort, session, redirect, url
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
-app.secret_key = "volga-avia-student-project-secret-key-2026"
+app.secret_key = os.environ.get("SECRET_KEY", "volga-avia-student-project-secret-key-2026")
 
 # Путь к базе данных Access (лежит на уровень выше папки site)
 DB_PATH = os.path.abspath(
@@ -120,14 +120,19 @@ def hash_password(password):
     return pwd_hash
 
 
-def normalize_phone(raw):
-    """Приводит российский мобильный номер к формату +7 (9XX) XXX-XX-XX."""
+def normalize_phone(raw, mobile_only=True):
+    """Приводит российский номер телефона к формату +7 (XXX) XXX-XX-XX.
+    При регистрации (mobile_only=True) разрешены только мобильные номера (79...).
+    При входе (mobile_only=False) допускаются и городские номера (например, +7 (846)...).
+    """
     digits = re.sub(r"\D", "", raw or "")
     if len(digits) == 11 and digits[0] == "8":
         digits = "7" + digits[1:]
     elif len(digits) == 10 and digits[0] == "9":
         digits = "7" + digits
-    if len(digits) == 11 and digits.startswith("79"):
+    if len(digits) == 11 and digits[0] == "7":
+        if mobile_only and not digits.startswith("79"):
+            return None
         return f"+7 ({digits[1:4]}) {digits[4:7]}-{digits[7:9]}-{digits[9:11]}"
     return None
 
@@ -148,8 +153,10 @@ def is_purchasable(flight):
 
 
 def can_cancel_ticket(ticket):
-    """Проверяет, можно ли отменить билет (статус «Оплачен» и до вылета >= 48 часов)."""
+    """Проверяет, можно ли отменить билет (статус «Оплачен», рейс не завершён/не отменён и до вылета >= 48 часов)."""
     if not ticket or ticket.get("Статус") != "Оплачен":
+        return False
+    if ticket.get("СтатусРейса") in ("Выполнен", "Отменён"):
         return False
     dep = ticket.get("ДатаВылета")
     if dep is None:
@@ -656,9 +663,10 @@ def my_tickets():
     else:
         tickets = query(
             """
-            SELECT * FROM Билеты_пассажиров
-            WHERE КодБилета IN (SELECT КодБилета FROM Билеты WHERE КодПассажира = ?)
-            ORDER BY ДатаВылета DESC
+            SELECT бп.*, р.Статус AS СтатусРейса
+            FROM Билеты_пассажиров AS бп INNER JOIN Рейсы AS р ON бп.КодРейса = р.КодРейса
+            WHERE бп.КодБилета IN (SELECT КодБилета FROM Билеты WHERE КодПассажира = ?)
+            ORDER BY бп.ДатаВылета DESC
             """,
             (passenger_id,),
         )
@@ -831,7 +839,7 @@ def login():
                 (login_val,),
             )
             if not rows:
-                norm_phone = normalize_phone(login_val)
+                norm_phone = normalize_phone(login_val, mobile_only=False)
                 if norm_phone:
                     rows = query(
                         "SELECT КодПользователя, Логин, ПарольХеш, Роль FROM Пользователи WHERE Телефон = ?",
