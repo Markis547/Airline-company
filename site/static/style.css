@@ -1,4 +1,4 @@
-/* Общие стили сайта авиакомпании «Волга-Авиа» */
+/* стили сайта "Волга-Авиа" */
 * {
     box-sizing: border-box;
 }
@@ -20,7 +20,6 @@ body {
     padding: 0 20px;
 }
 
-/* Шапка */
 header {
     background-color: #1f3c88;
     color: #ffffff;
@@ -78,7 +77,6 @@ nav a:hover {
     text-decoration: underline;
 }
 
-/* Основная область */
 main {
     background-color: #ffffff;
     margin: 20px auto;
@@ -111,7 +109,6 @@ a {
     color: #1f3c88;
 }
 
-/* Уведомления (flash) */
 .flash {
     padding: 9px 14px;
     margin-bottom: 16px;
@@ -131,7 +128,6 @@ a {
     color: #8a1f1f;
 }
 
-/* Форма поиска и фильтра */
 .search-box {
     background-color: #f7f9fd;
     border: 1px solid #c9d6ee;
@@ -166,7 +162,7 @@ a {
     min-width: 190px;
 }
 
-/* Формы входа, регистрации и покупки */
+/* формы */
 .form-box {
     max-width: 460px;
     background-color: #f7f9fd;
@@ -330,7 +326,6 @@ legend {
     margin-left: 8px;
 }
 
-/* Таблицы */
 table {
     width: 100%;
     border-collapse: collapse;
@@ -370,7 +365,7 @@ tfoot td {
     white-space: nowrap;
 }
 
-/* Статусы рейсов */
+/* статусы рейсов */
 .status-done {
     color: #1d7a36;
     font-weight: bold;
@@ -391,7 +386,6 @@ tfoot td {
     font-weight: bold;
 }
 
-/* Карточка с общей информацией */
 .info-table th {
     width: 220px;
 }
@@ -414,7 +408,6 @@ tfoot td {
     text-decoration: underline;
 }
 
-/* Подвал */
 footer {
     text-align: center;
     padding: 14px 10px 24px;
