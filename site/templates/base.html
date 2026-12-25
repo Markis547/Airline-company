@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Авиакомпания «Волга-Авиа»{% endblock %}</title>
+    <title>{% block title %}Авиакомпания "Волга-Авиа"{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
     <header>
         <div class="container header-inner">
             <div class="header-left">
-                <a class="logo" href="{{ url_for('index') }}">✈ Волга-Авиа</a>
+                <a class="logo" href="{{ url_for('index') }}">Волга-Авиа</a>
                 <nav>
                     <a href="{{ url_for('index') }}">Главная</a>
                     <a href="{{ url_for('schedule') }}">Расписание</a>
@@ -49,7 +49,7 @@
     </main>
 
     <footer class="container">
-        © 2026 Авиакомпания «Волга-Авиа». Учебный проект.
+        © 2026 Авиакомпания "Волга-Авиа". Учебный проект.
     </footer>
 </body>
 </html>

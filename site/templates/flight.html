@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Рейс {{ flight.НомерРейса }} — Волга-Авиа{% endblock %}
+{% block title %}Рейс {{ flight.НомерРейса }} - Волга-Авиа{% endblock %}
 
 {% block content %}
-<a class="back-link" href="{{ url_for('schedule') }}">← Вернуться к расписанию</a>
-<h1>Рейс {{ flight.НомерРейса }}: {{ flight.ГородВылета }} — {{ flight.ГородПрилета }}</h1>
+<a class="back-link" href="{{ url_for('schedule') }}">Вернуться к расписанию</a>
+<h1>Рейс {{ flight.НомерРейса }}: {{ flight.ГородВылета }} - {{ flight.ГородПрилета }}</h1>
 
 <table class="info-table">
     <tbody>
@@ -13,7 +13,7 @@
         </tr>
         <tr>
             <th>Направление</th>
-            <td>{{ flight.ГородВылета }} — {{ flight.ГородПрилета }}</td>
+            <td>{{ flight.ГородВылета }} - {{ flight.ГородПрилета }}</td>
         </tr>
         <tr>
             <th>Дата и время вылета</th>
@@ -86,7 +86,7 @@
         <tr>
             <th>Роль на рейсе</th>
             <th>ФИО сотрудника</th>
-            <th>Налёт часов</th>
+            <th>Налет часов</th>
         </tr>
     </thead>
     <tbody>
@@ -100,7 +100,7 @@
     </tbody>
 </table>
 {% else %}
-<p>Экипаж ещё не назначен.</p>
+<p>Экипаж еще не назначен.</p>
 {% endif %}
 {% else %}
 <div class="note-box">
