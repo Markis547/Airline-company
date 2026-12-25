@@ -3,7 +3,8 @@ import math
 import os
 import re
 import threading
-from datetime import datetime, date, timedelta
+from datetime import datetime, date
+from datetime import timedelta
 from functools import wraps
 
 import pyodbc
@@ -11,15 +12,13 @@ from flask import Flask, render_template, request, abort, session, redirect, url
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "volga-avia-student-project-secret-key-2026")
+app.secret_key = os.environ.get("SECRET_KEY", "volga_avia_2026")
 
-# Путь к базе данных Access (лежит на уровень выше папки site)
 DB_PATH = os.path.abspath(
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Авиакомпания.accdb")
 )
 
-# Одно общее подключение к БД ускоряет работу сайта:
-# драйвер MS Access долго освобождает соединение при каждом закрытии.
+# Одно подключение на все запросы: драйвер MS Access долго закрывает его каждый раз
 _conn = None
 _db_lock = threading.Lock()
 
@@ -33,7 +32,6 @@ PASS_NUMBER_RE = re.compile(r"^\d{6}$")
 
 
 def get_connection():
-    """Возвращает открытое соединение с базой данных Microsoft Access."""
     global _conn
     if _conn is None:
         conn_str = (
@@ -45,7 +43,6 @@ def get_connection():
 
 
 def close_connection():
-    """Закрывает соединение с базой при остановке сервера."""
     global _conn
     if _conn is not None:
         try:
@@ -59,7 +56,6 @@ atexit.register(close_connection)
 
 
 def query(sql, params=()):
-    """Выполняет SELECT-запрос и возвращает список словарей (по строкам)."""
     with _db_lock:
         for attempt in range(2):
             try:
@@ -77,7 +73,6 @@ def query(sql, params=()):
 
 
 def execute(sql, params=()):
-    """Выполняет запрос на изменение данных (INSERT/UPDATE/DELETE)."""
     with _db_lock:
         for attempt in range(2):
             try:
@@ -94,7 +89,6 @@ def execute(sql, params=()):
 
 
 def execute_insert(sql, params=()):
-    """Выполняет INSERT и возвращает сгенерированный ID (COUNTER) новой записи."""
     with _db_lock:
         for attempt in range(2):
             try:
@@ -113,18 +107,11 @@ def execute_insert(sql, params=()):
 
 
 def hash_password(password):
-    """Хэширует пароль для безопасного хранения в БД."""
-    pwd_hash = generate_password_hash(password)
-    if len(pwd_hash) > 255:
-        pwd_hash = generate_password_hash(password, method="pbkdf2:sha256")
-    return pwd_hash
+    return generate_password_hash(password)
 
 
 def normalize_phone(raw, mobile_only=True):
-    """Приводит российский номер телефона к формату +7 (XXX) XXX-XX-XX.
-    При регистрации (mobile_only=True) разрешены только мобильные номера (79...).
-    При входе (mobile_only=False) допускаются и городские номера (например, +7 (846)...).
-    """
+    # при регистрации только мобильные (79...), при входе разрешаем и городские
     digits = re.sub(r"\D", "", raw or "")
     if len(digits) == 11 and digits[0] == "8":
         digits = "7" + digits[1:]
@@ -138,14 +125,10 @@ def normalize_phone(raw, mobile_only=True):
 
 
 def safe_next_url(value):
-    """Разрешает перенаправление только на внутренние пути сайта."""
-    if value and value.startswith("/") and not value.startswith("//"):
-        return value
-    return ""
+    return value if value and value.startswith("/") else ""
 
 
 def is_purchasable(flight):
-    """Проверяет, открыта ли продажа билетов на рейс."""
     if not flight:
         return False
     dep = flight.get("ДатаВылета")
@@ -153,7 +136,6 @@ def is_purchasable(flight):
 
 
 def can_cancel_ticket(ticket):
-    """Проверяет, можно ли отменить билет (статус «Оплачен», рейс не завершён/не отменён и до вылета >= 48 часов)."""
     if not ticket or ticket.get("Статус") != "Оплачен":
         return False
     if ticket.get("СтатусРейса") in ("Выполнен", "Отменён"):
@@ -165,13 +147,11 @@ def can_cancel_ticket(ticket):
 
 
 def is_past_flight(ticket):
-    """Проверяет, наступило ли уже время вылета."""
     dep = ticket.get("ДатаВылета") if ticket else None
     return dep is not None and dep <= datetime.now()
 
 
 def compute_prices(base_price):
-    """Возвращает цены для классов Эконом и Бизнес (округлены до 10 руб.)."""
     base = float(base_price)
     economy = int(round(base / 10.0) * 10)
     business = int(round((base * 2.5) / 10.0) * 10)
@@ -179,7 +159,6 @@ def compute_prices(base_price):
 
 
 def build_seats(total_seats, biz_seats, taken_seats):
-    """Формирует списки свободных мест и множества всех мест по классам."""
     biz_all = []
     biz_rows = math.ceil(biz_seats / 4) if biz_seats > 0 else 0
     for row in range(1, biz_rows + 1):
@@ -204,10 +183,8 @@ def build_seats(total_seats, biz_seats, taken_seats):
 
 
 def validate_registration(last_name, first_name, middle_name, phone_raw, email, login, password, password2):
-    """Проверяет данные формы регистрации и возвращает (errors, normalized_phone)."""
     errors = {}
 
-    # Проверка фамилии
     if not last_name:
         errors["last_name"] = "Введите фамилию."
     elif len(last_name) < 2 or len(last_name) > 50:
@@ -215,7 +192,6 @@ def validate_registration(last_name, first_name, middle_name, phone_raw, email, 
     elif not NAME_RE.match(last_name):
         errors["last_name"] = "Используйте только русские буквы."
 
-    # Проверка имени
     if not first_name:
         errors["first_name"] = "Введите имя."
     elif len(first_name) < 2 or len(first_name) > 50:
@@ -223,14 +199,12 @@ def validate_registration(last_name, first_name, middle_name, phone_raw, email, 
     elif not NAME_RE.match(first_name):
         errors["first_name"] = "Используйте только русские буквы."
 
-    # Проверка отчества (необязательное поле)
     if middle_name:
         if len(middle_name) < 2 or len(middle_name) > 50:
             errors["middle_name"] = "Отчество должно быть длиной от 2 до 50 символов."
         elif not NAME_RE.match(middle_name):
             errors["middle_name"] = "Используйте только русские буквы."
 
-    # Проверка номера телефона
     norm_phone = None
     if not phone_raw:
         errors["phone"] = "Введите номер телефона."
@@ -243,7 +217,6 @@ def validate_registration(last_name, first_name, middle_name, phone_raw, email, 
             if existing:
                 errors["phone"] = "Пользователь с таким номером уже зарегистрирован."
 
-    # Проверка логина
     if not login:
         errors["login"] = "Введите логин."
     elif len(login) < 3 or len(login) > 20:
@@ -255,7 +228,6 @@ def validate_registration(last_name, first_name, middle_name, phone_raw, email, 
         if existing:
             errors["login"] = "Этот логин уже занят."
 
-    # Проверка email
     if not email:
         errors["email"] = "Введите email."
     elif len(email) > 100:
@@ -267,7 +239,6 @@ def validate_registration(last_name, first_name, middle_name, phone_raw, email, 
         if existing:
             errors["email"] = "Этот email уже занят."
 
-    # Проверка пароля
     if not password:
         errors["password"] = "Введите пароль."
     elif len(password) < 8 or len(password) > 64:
@@ -275,7 +246,6 @@ def validate_registration(last_name, first_name, middle_name, phone_raw, email, 
     elif not LETTER_RE.search(password) or not DIGIT_RE.search(password):
         errors["password"] = "Пароль должен содержать хотя бы одну букву и одну цифру."
 
-    # Проверка подтверждения пароля
     if not password2:
         errors["password2"] = "Повторите пароль."
     elif password != password2:
@@ -284,7 +254,6 @@ def validate_registration(last_name, first_name, middle_name, phone_raw, email, 
     return errors, norm_phone
 
 
-# Декораторы для проверки прав доступа
 def login_required(view_func):
     @wraps(view_func)
     def wrapped(*args, **kwargs):
@@ -307,7 +276,6 @@ def admin_required(view_func):
     return wrapped
 
 
-# Передаём данные текущего пользователя во все шаблоны
 @app.context_processor
 def inject_user():
     if "user_id" in session:
@@ -322,7 +290,6 @@ def inject_user():
     return {"current_user": current_user, "is_admin": is_admin}
 
 
-# Фильтры для аккуратного вывода данных в шаблонах
 @app.template_filter("date")
 def format_date(value):
     if value is None:
@@ -333,14 +300,14 @@ def format_date(value):
 @app.template_filter("money")
 def format_money(value):
     if value is None:
-        return "—"
-    return "{:,.0f}".format(float(value)).replace(",", " ") + " ₽"
+        return "-"
+    return "{:,.0f}".format(float(value)).replace(",", " ") + " руб."
 
 
 @app.template_filter("minutes")
 def format_minutes(value):
     if value is None:
-        return "—"
+        return "-"
     total = int(value)
     hours = total // 60
     mins = total % 60
@@ -352,7 +319,6 @@ def format_minutes(value):
 
 
 def get_cities():
-    """Возвращает списки городов вылета и прилёта для выпадающих списков."""
     from_rows = query("SELECT DISTINCT ГородВылета FROM Расписание_рейсов ORDER BY ГородВылета")
     to_rows = query("SELECT DISTINCT ГородПрилета FROM Расписание_рейсов ORDER BY ГородПрилета")
     from_cities = [row["ГородВылета"] for row in from_rows]
@@ -361,7 +327,6 @@ def get_cities():
 
 
 def status_class(status):
-    """Возвращает имя CSS-класса для статуса рейса."""
     mapping = {
         "Выполнен": "status-done",
         "Задержан": "status-delayed",
@@ -371,7 +336,6 @@ def status_class(status):
     return mapping.get(status, "")
 
 
-# Делаем вспомогательные функции доступными во всех шаблонах
 app.jinja_env.globals["status_class"] = status_class
 app.jinja_env.globals["is_purchasable"] = is_purchasable
 app.jinja_env.globals["can_cancel_ticket"] = can_cancel_ticket
@@ -456,10 +420,9 @@ def flight_detail(flight_id):
 
 @app.route("/buy/<int:flight_id>", methods=["GET", "POST"])
 def buy_ticket(flight_id):
-    # Гостя сразу отправляем на регистрацию по номеру телефона
     if "user_id" not in session:
         flash(
-            "Чтобы купить билет, необходимо зарегистрироваться по номеру телефона или войти в аккаунт.",
+            "Чтобы купить билет, нужно зарегистрироваться по номеру телефона или войти в аккаунт.",
             "error",
         )
         return redirect(url_for("register", next=request.path))
@@ -479,7 +442,7 @@ def buy_ticket(flight_id):
     )
     if not user_rows:
         session.clear()
-        flash("Учётная запись не найдена. Войдите снова.", "error")
+        flash("Учетная запись не найдена. Войдите снова.", "error")
         return redirect(url_for("login", next=request.path))
     user = user_rows[0]
 
@@ -530,7 +493,6 @@ def buy_ticket(flight_id):
             "agree": agree_val,
         }
 
-        # Проверка, нет ли уже оплаченного билета у этого пассажира на этот рейс
         if not needs_passport:
             existing_ticket = query(
                 "SELECT КодБилета FROM Билеты WHERE КодРейса = ? AND КодПассажира = ? AND Статус = 'Оплачен'",
@@ -539,11 +501,9 @@ def buy_ticket(flight_id):
             if existing_ticket:
                 errors["common"] = "У вас уже есть билет на этот рейс."
 
-        # Проверка класса обслуживания
         if cls_val not in ("Эконом", "Бизнес"):
             errors["cls"] = "Выберите корректный класс обслуживания."
 
-        # Проверка места
         if not seat_val:
             errors["seat"] = "Выберите место."
         elif seat_val in taken_seats:
@@ -553,11 +513,9 @@ def buy_ticket(flight_id):
         elif cls_val == "Эконом" and seat_val not in eco_all:
             errors["seat"] = "Выбранное место не соответствует классу."
 
-        # Проверка согласия с правилами
         if not agree_val:
-            errors["agree"] = "Необходимо согласиться с правилами перевозки."
+            errors["agree"] = "Нужно согласиться с правилами перевозки."
 
-        # Проверка паспортных данных (если заполняются впервые)
         birth_dt = None
         if needs_passport:
             if not PASS_SERIES_RE.match(pass_series):
@@ -570,7 +528,7 @@ def buy_ticket(flight_id):
                     (pass_series, pass_number),
                 )
                 if dup:
-                    errors["pass_number"] = "Пассажир с таким паспортом уже существует в базе."
+                    errors["pass_number"] = "Пассажир с таким паспортом уже есть в базе."
 
             if not birth_str:
                 errors["birth_date"] = "Укажите дату рождения."
@@ -654,7 +612,7 @@ def my_tickets():
     )
     if not user_rows:
         session.clear()
-        flash("Учётная запись не найдена. Войдите снова.", "error")
+        flash("Учетная запись не найдена. Войдите снова.", "error")
         return redirect(url_for("login"))
 
     passenger_id = user_rows[0]["КодПассажира"]
@@ -676,14 +634,13 @@ def my_tickets():
 @app.route("/my-tickets/<int:ticket_id>/cancel", methods=["POST"])
 @login_required
 def cancel_ticket(ticket_id):
-    """Отмена (возврат) билета пользователем, если до вылета осталось >= 48 часов."""
     user_rows = query(
         "SELECT КодПассажира FROM Пользователи WHERE КодПользователя = ?",
         (session["user_id"],),
     )
     if not user_rows:
         session.clear()
-        flash("Учётная запись не найдена. Войдите снова.", "error")
+        flash("Учетная запись не найдена. Войдите снова.", "error")
         return redirect(url_for("login"))
 
     passenger_id = user_rows[0]["КодПассажира"]
@@ -708,7 +665,7 @@ def cancel_ticket(ticket_id):
         abort(403)
 
     if ticket["Статус"] != "Оплачен":
-        flash("Этот билет уже отменён (возврат оформлен).", "error")
+        flash("Этот билет уже отменен (возврат оформлен).", "error")
         return redirect(url_for("my_tickets"))
 
     if ticket["СтатусРейса"] in ("Выполнен", "Отменён"):
@@ -716,12 +673,12 @@ def cancel_ticket(ticket_id):
         return redirect(url_for("my_tickets"))
 
     if (ticket["ДатаВылета"] - datetime.now()) < timedelta(hours=48):
-        flash("Отменить билет нельзя: до вылета осталось менее 48 часов.", "error")
+        flash("Отменить билет нельзя: до вылета осталось меньше 48 часов.", "error")
         return redirect(url_for("my_tickets"))
 
     execute("UPDATE Билеты SET Статус = 'Возврат' WHERE КодБилета = ?", (ticket_id,))
     flash(
-        f"Билет на рейс {ticket['НомерРейса']} (место {ticket['НомерМеста']}) отменён. Оформлен возврат.",
+        f"Билет на рейс {ticket['НомерРейса']} (место {ticket['НомерМеста']}) отменен. Оформлен возврат.",
         "success",
     )
     return redirect(url_for("my_tickets"))
@@ -885,7 +842,7 @@ def profile():
     )
     if not rows:
         session.clear()
-        flash("Учётная запись не найдена. Войдите снова.", "error")
+        flash("Учетная запись не найдена. Войдите снова.", "error")
         return redirect(url_for("login"))
     return render_template("profile.html", user=rows[0])
 
