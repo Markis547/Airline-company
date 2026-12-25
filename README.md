@@ -52,3 +52,25 @@
 2. Поставить зависимости: pip install -r requirements.txt.
 3. Запустить сервер: python app.py.
 4. Открыть в браузере http://127.0.0.1:5000.
+
+## Презентация
+
+![Слайд 1](slides/slide-01.png)
+
+![Слайд 2](slides/slide-02.png)
+
+![Слайд 3](slides/slide-03.png)
+
+![Слайд 4](slides/slide-04.png)
+
+![Слайд 5](slides/slide-05.png)
+
+![Слайд 6](slides/slide-06.png)
+
+![Слайд 7](slides/slide-07.png)
+
+![Слайд 8](slides/slide-08.png)
+
+![Слайд 9](slides/slide-09.png)
+
+![Слайд 10](slides/slide-10.png)
